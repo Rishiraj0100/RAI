@@ -1,20 +1,20 @@
 const inputVariants = cva(
-  "",
-  {
-    variants: {
-        default: "block w-full rounded-md px-3.5 py-2 text-base text-white outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600",
-        radio: "peer h-5 w-5 cursor-pointer appearance-none rounded-full border-2 outline-indigo-800 outline-1 border-white checked:bg-indigo-800 transition-all",
-        textarea: rva("default", "custom-scrollbar resize-y"),
+    "",
+    {
+        variants: {
+            default: "block w-full rounded-md px-3.5 py-2 text-base text-white outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600",
+            radio: "peer h-5 w-5 cursor-pointer appearance-none rounded-full border-2 outline-indigo-800 outline-1 border-white checked:bg-indigo-800 transition-all",
+            textarea: rva("default", "custom-scrollbar resize-y"),
+        }
     }
-  }
 )
 
 class Input extends HTMLInputElement {
     connectedCallback() {
         setTimeout(() => {
-            let variant = (this.getAttribute("type")||"text").toLowerCase();
-            variant = ["radio"].includes(variant)?variant:"default";
-            let className = cn(this.getAttribute("class")||"", inputVariants(variant));
+            let variant = (this.getAttribute("type") || "text").toLowerCase();
+            variant = ["radio"].includes(variant) ? variant : "default";
+            let className = cn(this.getAttribute("class") || "", inputVariants(variant));
             this.className = className;
         }, 200);
     }
@@ -23,7 +23,7 @@ class Input extends HTMLInputElement {
 class TextArea extends HTMLTextAreaElement {
     connectedCallback() {
         setTimeout(() => {
-            let className = cn(this.getAttribute("class")||"", inputVariants("textarea"));
+            let className = cn(this.getAttribute("class") || "", inputVariants("textarea"));
             this.className = className;
         }, 200);
     }
@@ -31,7 +31,7 @@ class TextArea extends HTMLTextAreaElement {
 
 class Select extends HTMLSelectElement {
     connectedCallback() {
-                if (this._initialized) return;
+        if (this._initialized) return;
         this._initialized = true;
 
         // queueMicrotask(() => this.init());

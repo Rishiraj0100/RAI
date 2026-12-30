@@ -3,10 +3,10 @@
 {% block title %}Creating AI{% endblock title %}
 
 {% block contents %}
-<section class="min-h-screen bg-primary-950">
+<section class="min-h-screen bg-bg">
     <div class="flex min-h-screen items-center text-white justify-center">
         <div class="flex flex-col px-6 text-lg">
-            <form method="POST" class="grid grid-cols-1 p-6 sm:grid-cols-2 sm:gap-4 rounded-lg bg-primary-900 shadow-lg" style="backdrop-filter: blur(8px);" onsubmit="validateForm(event);">
+            <form method="POST" class="grid grid-cols-1 p-6 sm:grid-cols-2 sm:gap-4 rounded-lg bg-surface shadow-lg" style="backdrop-filter: blur(8px);" onsubmit="validateForm(event);">
                 <div class="mt-2">
                     <label for="name">Name</label>
                     <input is="input-c" type="text" id="name" name="name" required>
@@ -43,13 +43,13 @@ function validateForm(event) {
         return false;
     }
     const description = document.getElementById('description').value;
-    if (description.length < 10 || description.length > 300) {
+    if (description.length < 10 || description.length > 3000000) {
         event.preventDefault();
         popup('Description must be between 10 and 500 characters long!', 'error');
         return false;
     }
     const backstory = document.getElementById('backstory').value;
-    if (backstory.length < 10 || backstory.length > 500) {
+    if (backstory.length < 10 || backstory.length > 500000) {
         event.preventDefault();
         popup('Backstory must be between 10 and 1000 characters long!', 'error');
         return false;

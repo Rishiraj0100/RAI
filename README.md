@@ -45,7 +45,7 @@ RAI is a web platform that allows users to **create AI models** and **chat with 
         ```bash
         ollama pull llama3.2
         ```
-   - Add the model names to [routes/models.py (Line 29)](routes/models.py#L29)
+   - Add the model names to [routes/models.py (Line 31)](routes/models.py#L31)
 
 5. Setup database and run the project
     ```bash

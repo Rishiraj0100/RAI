@@ -1,7 +1,7 @@
 """
 RAI Project
 
-Copyright 2025 Rishiraj0100
+Copyright 2025-2026 Rishiraj0100
 
 Licensed under the Apache License, Version 2.0 (the "License");
 You may not use this file except in compliance with the License.
@@ -17,7 +17,8 @@ from quart import (
     redirect,
     jsonify,
     abort,
-    current_app
+    websocket,
+    current_app,
 )
 from core import render
 from functools import wraps
@@ -26,7 +27,8 @@ from quart_auth import login_required, current_user
 
 
 app = Blueprint("models", __name__, url_prefix='/models/')
-engines = ["llama3.2"]
+client = ollama.AsyncClient()
+engines = ["llama3.2", "artifish/llama3.2-uncensored"]
 
 
 def check_model_existence(f):
@@ -64,7 +66,7 @@ async def create():
     ollama.create(
         model="rai/"+name.lower().replace(" ", "_"),
         from_=engine,
-        system=f"""You are an AI assistant. The user has provided the following backstory and description for you to help you understand your purpose better.
+        system=f"""
         This is your name: {name}
         This is your description: {description}
         This is your backstory: {backstory}""",
@@ -108,15 +110,22 @@ async def model_detail(model_name):
 @check_model_existence
 async def model_chat(model_name):
     model_name = model_name.lower()
-    model = await ModelRecord.get_or_none(username=model_name).prefetch_related("owner")
-
     if request.method == "GET":
+        model = await ModelRecord.get_or_none(username=model_name).prefetch_related("owner")
         return await render("models/chat", model=model)
-    
 
     msgs = (await request.json).get('messages', '')
-    response = ollama.chat(model="rai/"+model_name, messages=msgs)
+    response = await client.chat(model="rai/"+model_name, messages=msgs)
     return jsonify({"response": response.message.content})
+
+@app.websocket("/<model_name>/chat/")
+@login_required
+@check_model_existence
+async def chat_ws(model_name):
+    model_name = model_name.lower()
+    msgs  = (await websocket.receive_json())
+    async for chunk in await client.chat(model="rai/"+model_name, messages=msgs, stream=True):
+        await websocket.send_json({"chunk": chunk.message.content})
 
 @app.route("/<model_name>/edit/", methods=["GET", "POST"])
 @login_required
@@ -139,7 +148,7 @@ async def edit_model(model_name):
     ollama.create(
         model="rai/"+model_name.lower().replace(" ", "_"),
         from_=engine,
-        system=f"""You are an AI assistant. The user has provided the following backstory and description for you to help you understand your purpose better.
+        system=f"""
         This is your name: {name}
         This is your description: {description}
         This is your backstory: {backstory}""",
